@@ -34,6 +34,9 @@
  .btn-black { background: #000; color: #fff; border-color: #000; }
  .btn-black:hover { background: #1a1a1a; }
  .btn-black:disabled { opacity: .3; cursor: default; background: #000; }
+ .btn-green { background: var(--green); color: #06170e; border-color: var(--green); font-weight: 600; }
+ .btn-green:hover { background: #27ae60; }
+ .btn-green:disabled { opacity: .4; cursor: default; background: var(--green); }
 
  .summary-badge { font-size: 12px; font-weight: 500; font-family: var(--mono); padding: 4px 12px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); letter-spacing: -.1px; }
  .summary-badge.green { border-color: var(--green); color: var(--green); }
@@ -154,9 +157,6 @@ function render() {
   else if (dn === 0) badge = '<span class="summary-badge green">' + up + '/' + ttl + ' ok</span>';
   else badge = '<span class="summary-badge red">' + dn + ' down</span>';
 
-  const startDisabled = started || running;
-  const refreshDisabled = !started || running;
-
   let h = `
     <div class="head">
       <div class="brand">
@@ -165,8 +165,7 @@ function render() {
       </div>
       <div class="head-right">
         ${badge}
-        <button class="btn${startDisabled?'':' highlight'}" id="startBtn"${startDisabled?' disabled':''}>start</button>
-        <button class="btn btn-black" id="refreshBtn"${refreshDisabled?' disabled':''}>refresh</button>
+        <button class="btn btn-green" id="runBtn"${running?' disabled':''}>run</button>
       </div>
     </div>
     <div class="stats">
@@ -193,8 +192,7 @@ function render() {
 
   app.innerHTML = h + gs + '<div class="foot"><span>browser checks · '+ttl+' endpoints</span><span>'+(last?'checked '+last.toLocaleTimeString():'idle')+'</span></div>';
 
-  document.getElementById('startBtn')?.addEventListener('click', go);
-  document.getElementById('refreshBtn')?.addEventListener('click', go);
+  document.getElementById('runBtn')?.addEventListener('click', go);
   document.querySelectorAll('.env-head').forEach(el => {
     el.addEventListener('click', function() {
       const name = this.getAttribute('data-env');
