@@ -3,14 +3,9 @@ const axios = require('axios');
 const path = require('path');
 
 const app = express();
-app.use(express.static('.'));
 
-// Serve index.html on root path /
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
-// SSE stream — one event per domain check, renders live on the frontend
 app.get('/api/check', async (req, res) => {
   let domains;
   try { domains = JSON.parse(req.query.domains); } catch { return res.status(400).end(); }
@@ -24,8 +19,8 @@ app.get('/api/check', async (req, res) => {
   });
   res.flushHeaders();
 
-  let clientConnected = true;
-  req.on('close', () => { clientConnected = false; });
+  let alive = true;
+  req.on('close', () => { alive = false; });
 
   let done = 0;
   await Promise.allSettled(
@@ -37,43 +32,18 @@ app.get('/api/check', async (req, res) => {
           validateStatus: () => true,
           headers: { 'User-Agent': 'hyperzod-status/1.0' },
         });
-        if (clientConnected) {
-          res.write(`data: ${JSON.stringify({
-            idx,
-            ok: resp.status < 500,
-            status: resp.status,
-            statusText: resp.statusText || 'OK',
-            latency: Date.now() - start,
-          })}\n\n`);
-        }
+        if (alive) res.write(`data: ${JSON.stringify({ idx, ok: resp.status < 500, status: resp.status, statusText: resp.statusText || 'OK', latency: Date.now() - start })}\n\n`);
       } catch (err) {
-        let reason = 'UNKNOWN';
-        if (err.code) reason = err.code;
-        else if (err.response) reason = `HTTP_${err.response.status}`;
-        else if (err.message?.includes('timeout')) reason = 'TIMEOUT';
-        
-        if (clientConnected) {
-          res.write(`data: ${JSON.stringify({
-            idx,
-            ok: false,
-            status: null,
-            statusText: reason,
-            latency: Date.now() - start,
-          })}\n\n`);
-        }
+        const reason = err.code || (err.message?.includes('timeout') ? 'TIMEOUT' : 'UNKNOWN');
+        if (alive) res.write(`data: ${JSON.stringify({ idx, ok: false, status: null, statusText: reason, latency: Date.now() - start })}\n\n`);
       }
       done++;
-      if (clientConnected) {
-        res.write(`data: ${JSON.stringify({ t: 'p', pct: Math.round((done / domains.length) * 100) })}\n\n`);
-      }
+      if (alive) res.write(`data: ${JSON.stringify({ t: 'p', pct: Math.round(done / domains.length * 100) })}\n\n`);
     })
   );
 
-  if (clientConnected) {
-    res.write(`data: ${JSON.stringify({ t: 'done' })}\n\n`);
-    res.end();
-  }
+  if (alive) { res.write(`data: ${JSON.stringify({ t: 'done' })}\n\n`); res.end(); }
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`status backend on http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`status on http://localhost:${PORT}`));
