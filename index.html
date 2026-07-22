@@ -10,7 +10,6 @@
    --bg: #0a0c0e;
    --surface: #111316;
    --border: #1e2025;
-   --border-light: #282b32;
    --text: #d4d6db;
    --text-dim: #6b6f7a;
    --text-muted: #3e414a;
@@ -19,248 +18,69 @@
    --mono: 'SF Mono','Fira Code','Cascadia Code','JetBrains Mono',monospace;
    --font: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
  }
- body {
-   font-family: var(--font);
-   background: var(--bg);
-   color: var(--text);
-   min-height: 100vh;
-   -webkit-font-smoothing: antialiased;
- }
+ body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; }
 
- /* header */
- .head {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   padding: 24px 0 16px;
-   border-bottom: 1px solid var(--border);
-   margin-bottom: 20px;
-   gap: 16px;
-   flex-wrap: wrap;
- }
- .brand {
-   display: flex;
-   align-items: center;
-   gap: 12px;
- }
- .brand-logo {
-   height: 28px;
-   width: auto;
-   display: block;
-   object-fit: contain;
- }
- .brand-title {
-   font-size: 16px;
-   font-weight: 600;
-   letter-spacing: -.2px;
-   color: var(--text);
-   font-family: var(--mono);
- }
- .head-right {
-   display: flex;
-   align-items: center;
-   gap: 10px;
- }
- .btn {
-   background: var(--surface);
-   color: var(--text);
-   border: 1px solid var(--border);
-   padding: 6px 14px;
-   border-radius: 3px;
-   font-size: 12px;
-   font-family: var(--mono);
-   cursor: pointer;
-   transition: background .12s;
-   letter-spacing: -.1px;
- }
+ .head { display: flex; align-items: center; justify-content: space-between; padding: 24px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+ .brand { display: flex; align-items: center; gap: 12px; }
+ .brand-logo { height: 28px; width: auto; display: block; object-fit: contain; }
+ .brand-title { font-size: 16px; font-weight: 600; letter-spacing: -.2px; color: var(--text); font-family: var(--mono); }
+ .head-right { display: flex; align-items: center; gap: 10px; }
+
+ .btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 3px; font-size: 12px; font-family: var(--mono); cursor: pointer; transition: background .12s; letter-spacing: -.1px; }
  .btn:hover { background: var(--border); }
  .btn:disabled { opacity: .3; cursor: default; background: var(--surface); }
  .btn.highlight { border-color: var(--text-dim); }
  .btn-black { background: #000; color: #fff; border-color: #000; }
  .btn-black:hover { background: #1a1a1a; }
  .btn-black:disabled { opacity: .3; cursor: default; background: #000; }
- .summary-badge {
-   font-size: 12px;
-   font-weight: 500;
-   font-family: var(--mono);
-   padding: 4px 12px;
-   border-radius: 3px;
-   background: var(--surface);
-   border: 1px solid var(--border);
-   color: var(--text-dim);
-   letter-spacing: -.1px;
- }
+
+ .summary-badge { font-size: 12px; font-weight: 500; font-family: var(--mono); padding: 4px 12px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); letter-spacing: -.1px; }
  .summary-badge.green { border-color: var(--green); color: var(--green); }
  .summary-badge.red { border-color: var(--red); color: var(--red); }
  .summary-badge.mixed { border-color: #888; color: var(--text-dim); }
 
- /* summary bar */
- .stats {
-   display: grid;
-   grid-template-columns: repeat(4, 1fr);
-   gap: 8px;
-   margin-bottom: 20px;
- }
- .stat {
-   background: var(--surface);
-   border: 1px solid var(--border);
-   border-radius: 3px;
-   padding: 12px 14px;
- }
- .stat .lbl {
-   font-size: 10px;
-   font-weight: 600;
-   text-transform: uppercase;
-   letter-spacing: .8px;
-   color: var(--text-muted);
-   margin-bottom: 4px;
- }
- .stat .val {
-   font-size: 22px;
-   font-weight: 600;
-   font-family: var(--mono);
-   color: var(--text);
- }
+ .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+ .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 12px 14px; }
+ .stat .lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--text-muted); margin-bottom: 4px; }
+ .stat .val { font-size: 22px; font-weight: 600; font-family: var(--mono); color: var(--text); }
  .stat .val.green { color: var(--green); }
  .stat .val.red { color: var(--red); }
- .stat .sub {
-   font-size: 11px;
-   color: var(--text-dim);
-   margin-top: 2px;
-   font-family: var(--mono);
- }
+ .stat .sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-family: var(--mono); }
 
- /* env section */
- .env {
-   margin-bottom: 4px;
-   background: var(--surface);
-   border: 1px solid var(--border);
-   border-radius: 3px;
- }
- .env-head {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   padding: 10px 14px;
-   cursor: pointer;
-   user-select: none;
-   transition: background .1s;
- }
+ .env { margin-bottom: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 3px; }
+ .env-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; cursor: pointer; user-select: none; transition: background .1s; }
  .env-head:hover { background: rgba(255,255,255,.02); }
- .env-head-left {
-   display: flex;
-   align-items: center;
-   gap: 10px;
- }
- .env-head-left .name {
-   font-size: 13px;
-   font-weight: 600;
-   letter-spacing: -.1px;
- }
- .env-head-left .n {
-   font-size: 11px;
-   color: var(--text-dim);
-   font-family: var(--mono);
- }
- .env-mini {
-   display: flex;
-   gap: 3px;
-   margin-left: 8px;
- }
- .env-mini .d {
-   width: 6px;
-   height: 6px;
-   border-radius: 50%;
-   background: var(--text-muted);
- }
+ .env-head-left { display: flex; align-items: center; gap: 10px; }
+ .env-head-left .name { font-size: 13px; font-weight: 600; letter-spacing: -.1px; }
+ .env-head-left .n { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+ .env-mini { display: flex; gap: 3px; margin-left: 8px; }
+ .env-mini .d { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
  .env-mini .d.g { background: var(--green); }
  .env-mini .d.r { background: var(--red); }
- .env-arrow {
-   font-size: 9px;
-   color: var(--text-muted);
-   transition: transform .15s;
- }
+ .env-arrow { font-size: 9px; color: var(--text-muted); transition: transform .15s; }
  .env.collapsed .env-arrow { transform: rotate(-90deg); }
  .env.collapsed .env-body { display: none; }
-
  .env-body { border-top: 1px solid var(--border); }
 
- .svc {
-   display: grid;
-   grid-template-columns: auto 1fr auto auto;
-   gap: 12px;
-   align-items: center;
-   padding: 8px 14px;
-   border-bottom: 1px solid rgba(30,32,37,.5);
-   transition: background .1s;
- }
+ .svc { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid rgba(30,32,37,.5); transition: background .1s; }
  .svc:last-child { border-bottom: none; }
  .svc:hover { background: rgba(255,255,255,.015); }
-
- .svc .dot {
-   width: 7px;
-   height: 7px;
-   border-radius: 50%;
-   flex-shrink: 0;
-   background: var(--text-muted);
- }
+ .svc .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--text-muted); }
  .svc .dot.ok { background: var(--green); }
  .svc .dot.fail { background: var(--red); }
  .svc .dot.checking { background: #888; animation: blink .5s ease-in-out infinite alternate; }
  @keyframes blink { from { opacity: .25; } to { opacity: 1; } }
-
- .svc .dom {
-   font-family: var(--mono);
-   font-size: 13px;
-   font-weight: 500;
-   letter-spacing: -.2px;
-   white-space: nowrap;
-   overflow: hidden;
-   text-overflow: ellipsis;
- }
- .svc .tag {
-   font-size: 10px;
-   font-weight: 500;
-   padding: 2px 8px;
-   border-radius: 2px;
-   text-transform: uppercase;
-   letter-spacing: .4px;
-   background: var(--border);
-   color: var(--text-dim);
- }
+ .svc .dom { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .svc .tag { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 2px; text-transform: uppercase; letter-spacing: .4px; background: var(--border); color: var(--text-dim); }
  .svc .tag.core { background: transparent; border: 1px solid var(--border); }
  .svc .tag.cdn { background: var(--border); }
-
- .svc .resp {
-   font-family: var(--mono);
-   font-size: 12px;
-   font-weight: 500;
-   white-space: nowrap;
-   text-align: right;
-   min-width: 64px;
-   color: var(--text-dim);
- }
+ .svc .resp { font-family: var(--mono); font-size: 12px; font-weight: 500; white-space: nowrap; text-align: right; min-width: 64px; color: var(--text-dim); }
  .svc .resp.ok { color: var(--green); }
  .svc .resp.fail { color: var(--red); }
  .svc .resp.checking { color: #888; }
 
- /* footer */
- .foot {
-   margin-top: 24px;
-   padding-top: 14px;
-   border-top: 1px solid var(--border);
-   display: flex;
-   justify-content: space-between;
-   align-items: center;
-   flex-wrap: wrap;
-   gap: 8px;
-   font-size: 11px;
-   color: var(--text-muted);
-   font-family: var(--mono);
- }
- .foot a { color: var(--text-dim); text-decoration: none; }
- .foot a:hover { text-decoration: underline; }
+ .foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
 
  @media (max-width: 640px) {
    .stats { grid-template-columns: repeat(2, 1fr); }
@@ -305,9 +125,7 @@ const DOMAINS = [
   { d:'gohyperzod.com', e:'gohyperzod.com', g:'core' },
 ];
 
-const ENV_ORDER = [
-  'hyperzod.app','hyperzod.com','hyperzod53.com','autozod.app','gohyperzod.com'
-];
+const ENV_ORDER = ['hyperzod.app','hyperzod.com','hyperzod53.com','autozod.app','gohyperzod.com'];
 
 function groupBy(a, k) {
   const m = new Map();
@@ -315,7 +133,7 @@ function groupBy(a, k) {
   return m;
 }
 
-const items = DOMAINS.map(x => ({ ...x, ok: null, ms: null, status: null, statusText: null }));
+const items = DOMAINS.map(x => ({ ...x, ok: null, ms: null, statusText: null }));
 const app = document.getElementById('app');
 const collapsedEnvs = new Set();
 let last = null, started = false, running = false;
@@ -327,7 +145,7 @@ function render() {
   const pend = items.filter(i => i.ok === null).length;
   const done = pend === 0;
   const measured = items.filter(i => i.ms != null);
-  const avg = measured.length > 0 ? measured.reduce((s,i) => s + i.ms, 0) / measured.length : null;
+  const avg = measured.length ? measured.reduce((s,i) => s + i.ms, 0) / measured.length : null;
 
   let badge;
   if (!started) badge = '<span class="summary-badge">not started</span>';
@@ -339,10 +157,10 @@ function render() {
   const startDisabled = started || running;
   const refreshDisabled = !started || running;
 
-  const h = `
+  let h = `
     <div class="head">
       <div class="brand">
-        <img src="https://cdn-upload.hyperzod.dev/public/1003/images/880488ee-1531-4202-a439-40783e4b5369.webp" alt="Hyperzod Logo" class="brand-logo" />
+        <img src="https://cdn-upload.hyperzod.dev/public/1003/images/880488ee-1531-4202-a439-40783e4b5369.webp" alt="Hyperzod" class="brand-logo" />
         <span class="brand-title">status</span>
       </div>
       <div class="head-right">
@@ -353,8 +171,8 @@ function render() {
     </div>
     <div class="stats">
       <div class="stat"><div class="lbl">endpoints</div><div class="val">${ttl}</div><div class="sub">total</div></div>
-      <div class="stat"><div class="lbl">operational</div><div class="val green">${up}</div><div class="sub">${done ? Math.round(up/ttl*100)+'%' : !started ? '—' : pend+' pending'}</div></div>
-      <div class="stat"><div class="lbl">down</div><div class="val ${dn>0?'red':''}">${dn}</div><div class="sub">${dn===0?'none':'needs attention'}</div></div>
+      <div class="stat"><div class="lbl">reachable</div><div class="val green">${up}</div><div class="sub">${done ? Math.round(up/ttl*100)+'%' : !started ? '—' : pend+' pending'}</div></div>
+      <div class="stat"><div class="lbl">unreachable</div><div class="val ${dn>0?'red':''}">${dn}</div><div class="sub">${dn===0?'none':'needs attention'}</div></div>
       <div class="stat"><div class="lbl">avg response</div><div class="val">${avg!=null?Math.round(avg)+'ms':'—'}</div><div class="sub">${last?last.toLocaleTimeString():'—'}</div></div>
     </div>`;
 
@@ -364,59 +182,62 @@ function render() {
     const ei = groups.get(e);
     if (!ei) continue;
     const isCollapsed = collapsedEnvs.has(e);
-    const dots = ei.map(i => {
-      const c = i.ok === true ? 'g' : i.ok === false ? 'r' : '';
-      return '<span class="d '+c+'"></span>';
-    }).join('');
+    const dots = ei.map(i => '<span class="d '+(i.ok===true?'g':i.ok===false?'r':'')+'"></span>').join('');
     const rows = ei.map(i => {
-      const c = i.ok === true ? 'ok' : i.ok === false ? 'fail' : running ? 'checking' : '';
-      let respLabel;
-      if (i.ok === true) respLabel = i.status + ' ' + i.ms + 'ms';
-      else if (i.ok === false) respLabel = i.status ? i.status + ' ' + i.statusText : i.statusText;
-      else respLabel = '—';
-      const bc = i.g === 'cdn' ? 'cdn' : 'core';
-      const dotCls = i.ok === true ? 'ok' : i.ok === false ? 'fail' : running ? 'checking' : '';
-      return '<div class="svc"><span class="dot '+dotCls+'"></span><span class="dom">'+i.d+'</span><span class="tag '+bc+'">'+i.g+'</span><span class="resp '+c+'">'+respLabel+'</span></div>';
+      const c = i.ok===true?'ok':i.ok===false?'fail':running?'checking':'';
+      const label = i.ok===true ? 'UP '+i.ms+'ms' : i.ok===false ? (i.statusText||'DOWN') : '—';
+      return '<div class="svc"><span class="dot '+c+'"></span><span class="dom">'+i.d+'</span><span class="tag '+(i.g==='cdn'?'cdn':'core')+'">'+i.g+'</span><span class="resp '+c+'">'+label+'</span></div>';
     }).join('');
     gs += '<div class="env'+(isCollapsed?' collapsed':'')+'" data-e="'+e+'"><div class="env-head" data-env="'+e+'"><div class="env-head-left"><span class="name">'+e+'</span><span class="n">'+ei.length+'</span><span class="env-mini">'+dots+'</span></div><span class="env-arrow">▼</span></div><div class="env-body">'+rows+'</div></div>';
   }
 
-  app.innerHTML = h + gs + '<div class="foot"><span>axios backend &middot; '+ttl+' endpoints</span><span>'+(last ? 'checked '+last.toLocaleTimeString() : 'idle')+'</span></div>';
+  app.innerHTML = h + gs + '<div class="foot"><span>browser checks · '+ttl+' endpoints</span><span>'+(last?'checked '+last.toLocaleTimeString():'idle')+'</span></div>';
 
   document.getElementById('startBtn')?.addEventListener('click', go);
   document.getElementById('refreshBtn')?.addEventListener('click', go);
   document.querySelectorAll('.env-head').forEach(el => {
-    el.addEventListener('click', function(){
-      const envName = this.getAttribute('data-env');
-      if (collapsedEnvs.has(envName)) collapsedEnvs.delete(envName);
-      else collapsedEnvs.add(envName);
+    el.addEventListener('click', function() {
+      const name = this.getAttribute('data-env');
+      if (collapsedEnvs.has(name)) collapsedEnvs.delete(name); else collapsedEnvs.add(name);
       this.parentElement.classList.toggle('collapsed');
     });
   });
+}
+
+async function checkDomain(domain) {
+  const start = Date.now();
+  try {
+    await fetch(`https://${domain}/`, {
+      mode: 'no-cors',
+      signal: AbortSignal.timeout(10000),
+    });
+    return { ok: true, ms: Date.now() - start, statusText: 'UP' };
+  } catch (err) {
+    const reason = err.name === 'TimeoutError' ? 'TIMEOUT' : err.name === 'TypeError' ? 'UNREACHABLE' : 'FAIL';
+    return { ok: false, ms: Date.now() - start, statusText: reason };
+  }
 }
 
 async function go() {
   if (running) return;
   started = true;
   running = true;
-  items.forEach(i => { i.ok = null; i.ms = null; i.status = null; i.statusText = null; });
+  items.forEach(i => { i.ok = null; i.ms = null; i.statusText = null; });
   last = new Date();
   render();
 
-  const es = new EventSource('/api/check?domains=' + encodeURIComponent(JSON.stringify(items.map(i => i.d))));
-  es.onmessage = (e) => {
-    const d = JSON.parse(e.data);
-    if (d.t === 'done') { es.close(); running = false; render(); return; }
-    if (d.t === 'p') return;
-    if (d.idx != null && items[d.idx]) {
-      items[d.idx].ok = d.ok;
-      items[d.idx].ms = d.latency;
-      items[d.idx].status = d.status;
-      items[d.idx].statusText = d.statusText;
-    }
-    render();
-  };
-  es.onerror = () => { es.close(); running = false; render(); };
+  await Promise.allSettled(
+    items.map(async (item, idx) => {
+      const result = await checkDomain(item.d);
+      items[idx].ok = result.ok;
+      items[idx].ms = result.ms;
+      items[idx].statusText = result.statusText;
+      render();
+    })
+  );
+
+  running = false;
+  render();
 }
 
 render();
