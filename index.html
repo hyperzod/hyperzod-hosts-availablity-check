@@ -85,6 +85,23 @@
 
  .foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
 
+ .visitor { margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 3px; }
+ .visitor-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+ .visitor-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--text-muted); }
+ .visitor-actions { display: flex; align-items: center; gap: 8px; }
+ .visitor-source { font-size: 10px; color: var(--text-muted); font-family: var(--mono); }
+ .visitor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .visitor-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px; padding: 7px 14px; border-bottom: 1px solid rgba(30,32,37,.5); font-family: var(--mono); font-size: 11px; line-height: 1.45; }
+ .visitor-row:nth-last-child(-n+2) { border-bottom: none; }
+ .visitor-key { color: var(--text-muted); text-transform: uppercase; letter-spacing: .3px; font-size: 10px; }
+ .visitor-val { color: var(--text); overflow-wrap: anywhere; }
+ .visitor-val.dim { color: var(--text-dim); }
+
+ @media (max-width: 720px) {
+   .visitor-grid { grid-template-columns: 1fr; }
+   .visitor-row { grid-template-columns: 112px minmax(0, 1fr); padding: 7px 12px; }
+ }
+
  @media (max-width: 640px) {
    .stats { grid-template-columns: repeat(2, 1fr); }
    .svc { grid-template-columns: auto 1fr auto; gap: 8px; padding: 7px 12px; }
@@ -141,6 +158,330 @@ const app = document.getElementById('app');
 const collapsedEnvs = new Set();
 let last = null, started = false, running = false;
 
+const visitorState = {
+  ip: 'checking…',
+  ipSource: '',
+  geo: '',
+  org: '',
+  asn: '',
+  ipTimezone: '',
+  coords: '',
+  battery: 'checking…',
+  storage: 'checking…',
+  gpu: '',
+  architecture: '',
+  model: '',
+  platformVersion: '',
+  pageLoad: 'measuring…',
+};
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function display(value) {
+  return value === undefined || value === null || value === '' ? '—' : String(value);
+}
+
+function deviceType() {
+  const ua = navigator.userAgent || '';
+  if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+    if (navigator.userAgentData.mobile) return 'mobile';
+    if (/iPad|Tablet/i.test(ua)) return 'tablet';
+    return 'desktop';
+  }
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
+  if (/Mobi|iPhone|iPod|Android/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
+function browserInfo() {
+  const ua = navigator.userAgent || '';
+  const match = (re) => (ua.match(re) || [])[1] || '';
+  if (/Edg\//.test(ua)) return 'Edge ' + match(/Edg\/([\d.]+)/);
+  if (/OPR\//.test(ua)) return 'Opera ' + match(/OPR\/([\d.]+)/);
+  if (/CriOS\//.test(ua)) return 'Chrome iOS ' + match(/CriOS\/([\d.]+)/);
+  if (/FxiOS\//.test(ua)) return 'Firefox iOS ' + match(/FxiOS\/([\d.]+)/);
+  if (/Firefox\//.test(ua)) return 'Firefox ' + match(/Firefox\/([\d.]+)/);
+  if (/Chrome\//.test(ua) && !/Chromium\//.test(ua)) return 'Chrome ' + match(/Chrome\/([\d.]+)/);
+  if (/Chromium\//.test(ua)) return 'Chromium ' + match(/Chromium\/([\d.]+)/);
+  if (/Safari\//.test(ua)) return 'Safari ' + match(/Version\/([\d.]+)/);
+  return 'unknown';
+}
+
+function osInfo() {
+  const ua = navigator.userAgent || '';
+  if (/Windows NT 10\.0/.test(ua)) return 'Windows 10/11';
+  if (/Windows NT 6\.3/.test(ua)) return 'Windows 8.1';
+  if (/Windows NT 6\.1/.test(ua)) return 'Windows 7';
+  if (/Android ([\d.]+)/.test(ua)) return 'Android ' + ua.match(/Android ([\d.]+)/)[1];
+  if (/iPhone|iPad|iPod/.test(ua)) {
+    const version = (ua.match(/OS ([\d_]+)/) || [])[1];
+    return version ? 'iOS ' + version.replace(/_/g, '.') : 'iOS';
+  }
+  if (/Mac OS X/.test(ua)) {
+    const version = (ua.match(/Mac OS X ([\d_]+)/) || [])[1];
+    return version ? 'macOS ' + version.replace(/_/g, '.') : 'macOS';
+  }
+  if (/CrOS/.test(ua)) return 'ChromeOS';
+  if (/Linux/.test(ua)) return 'Linux';
+  return 'unknown';
+}
+
+function gpuInfo() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return 'WebGL unavailable';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  } catch (e) {
+    return 'unavailable';
+  }
+}
+
+visitorState.gpu = gpuInfo();
+
+function timezoneOffset() {
+  const minutes = -new Date().getTimezoneOffset();
+  const sign = minutes >= 0 ? '+' : '-';
+  const abs = Math.abs(minutes);
+  return 'UTC' + sign + String(Math.floor(abs / 60)).padStart(2, '0') + ':' + String(abs % 60).padStart(2, '0');
+}
+
+function connectionInfo() {
+  return navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+}
+
+function formatBytes(bytes) {
+  if (bytes == null || !isFinite(bytes)) return '—';
+  if (bytes < 1024) return bytes + ' B';
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = bytes / 1024;
+  let i = 0;
+  while (value >= 1024 && i < units.length - 1) { value /= 1024; i++; }
+  return value.toFixed(value >= 10 ? 0 : 1) + ' ' + units[i];
+}
+
+function visitorRows() {
+  const nav = navigator;
+  const conn = connectionInfo();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
+  const languages = (nav.languages && nav.languages.length ? nav.languages : [nav.language]).filter(Boolean).join(', ') || '—';
+  const orientation = screen.orientation && screen.orientation.type ? screen.orientation.type : (innerWidth > innerHeight ? 'landscape' : 'portrait');
+  const pointer = matchMedia('(pointer: coarse)').matches ? 'coarse / touch' : matchMedia('(pointer: fine)').matches ? 'fine' : 'none';
+  const colorScheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'no preference';
+
+  return [
+    ['page', location.href],
+    ['host', location.host],
+    ['protocol', location.protocol],
+    ['referrer', document.referrer || 'direct'],
+    ['online', nav.onLine ? 'yes' : 'no'],
+    ['timezone', tz + ' (' + timezoneOffset() + ')'],
+    ['languages', languages],
+    ['device', deviceType()],
+    ['os', osInfo()],
+    ['browser', browserInfo()],
+    ['platform', (nav.userAgentData && nav.userAgentData.platform) || nav.platform || '—'],
+    ['platform version', visitorState.platformVersion || '—'],
+    ['architecture', visitorState.architecture || '—'],
+    ['device model', visitorState.model || 'not exposed'],
+    ['screen', screen.width + '×' + screen.height + ' (avail ' + screen.availWidth + '×' + screen.availHeight + ')'],
+    ['viewport', innerWidth + '×' + innerHeight],
+    ['pixel ratio', (window.devicePixelRatio || 1) + 'x'],
+    ['orientation', orientation],
+    ['color depth', screen.colorDepth + '-bit'],
+    ['touch points', nav.maxTouchPoints == null ? '—' : nav.maxTouchPoints],
+    ['pointer', pointer],
+    ['hover', matchMedia('(hover: hover)').matches ? 'yes' : 'no'],
+    ['cpu cores', nav.hardwareConcurrency == null ? 'not exposed' : nav.hardwareConcurrency],
+    ['device memory', nav.deviceMemory ? nav.deviceMemory + ' GB' : 'not exposed'],
+    ['cookies', nav.cookieEnabled ? 'enabled' : 'disabled'],
+    ['do not track', nav.doNotTrack == null ? 'not set' : nav.doNotTrack],
+    ['webdriver', nav.webdriver ? 'yes' : 'no'],
+    ['color scheme', colorScheme],
+    ['reduced motion', reducedMotion],
+    ['connection', conn ? (conn.type || 'unknown') : 'not exposed'],
+    ['effective type', conn && conn.effectiveType ? conn.effectiveType : 'not exposed'],
+    ['downlink', conn && conn.downlink ? conn.downlink + ' Mbps' : 'not exposed'],
+    ['rtt', conn && conn.rtt ? conn.rtt + ' ms' : 'not exposed'],
+    ['save data', conn && conn.saveData ? 'on' : 'off'],
+    ['battery', visitorState.battery],
+    ['storage', visitorState.storage],
+    ['gpu', visitorState.gpu],
+    ['IP address', visitorState.ip],
+    ['ISP / org', visitorState.org || '—'],
+    ['ASN', visitorState.asn || '—'],
+    ['IP location', visitorState.geo || '—'],
+    ['coordinates', visitorState.coords || '—'],
+    ['IP timezone', visitorState.ipTimezone || '—'],
+    ['page load', visitorState.pageLoad],
+  ];
+}
+
+function renderVisitor() {
+  const mount = document.getElementById('visitorMount');
+  if (!mount) return;
+
+  const rows = visitorRows().map(([key, value]) => {
+    const isDim = value === 'checking…' || value === 'not exposed' || value === 'not available' || value === 'unavailable' || value === '—';
+    return '<div class="visitor-row"><span class="visitor-key">' + esc(key) + '</span><span class="visitor-val' + (isDim ? ' dim' : '') + '">' + esc(display(value)) + '</span></div>';
+  }).join('');
+
+  const source = visitorState.ipSource ? 'IP lookup: ' + visitorState.ipSource : 'IP lookup: pending';
+  mount.innerHTML = '<div class="visitor">' +
+    '<div class="visitor-head"><span class="visitor-title">visitor</span><div class="visitor-actions"><span class="visitor-source">' + esc(source) + '</span><button class="btn" id="copyVisitor" type="button">copy</button></div></div>' +
+    '<div class="visitor-grid">' + rows + '</div>' +
+    '</div>';
+
+  document.getElementById('copyVisitor')?.addEventListener('click', copyVisitor);
+}
+
+function copyVisitor() {
+  const text = visitorRows().map(([key, value]) => key + ': ' + display(value)).join('\n');
+  const button = document.getElementById('copyVisitor');
+  const done = (label) => {
+    if (!button) return;
+    const original = button.textContent;
+    button.textContent = label;
+    setTimeout(() => { button.textContent = original; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => done('copied')).catch(() => done('failed'));
+  } else {
+    done('unavailable');
+  }
+}
+
+async function loadBattery() {
+  if (!navigator.getBattery) {
+    visitorState.battery = 'not supported';
+    renderVisitor();
+    return;
+  }
+  try {
+    const battery = await navigator.getBattery();
+    const update = () => {
+      visitorState.battery = Math.round(battery.level * 100) + '%' + (battery.charging ? ' · charging' : ' · discharging');
+      renderVisitor();
+    };
+    update();
+    battery.addEventListener('levelchange', update);
+    battery.addEventListener('chargingchange', update);
+  } catch (e) {
+    visitorState.battery = 'unavailable';
+    renderVisitor();
+  }
+}
+
+async function loadStorage() {
+  if (!navigator.storage || !navigator.storage.estimate) {
+    visitorState.storage = 'not supported';
+    renderVisitor();
+    return;
+  }
+  try {
+    const estimate = await navigator.storage.estimate();
+    const percent = estimate.quota ? Math.round((estimate.usage / estimate.quota) * 100) : 0;
+    visitorState.storage = formatBytes(estimate.usage) + ' of ' + formatBytes(estimate.quota) + ' (' + percent + '%)';
+    renderVisitor();
+  } catch (e) {
+    visitorState.storage = 'unavailable';
+    renderVisitor();
+  }
+}
+
+async function loadUserAgentDetails() {
+  const uaData = navigator.userAgentData;
+  if (!uaData || !uaData.getHighEntropyValues) return;
+  try {
+    const values = await uaData.getHighEntropyValues(['architecture', 'bitness', 'model', 'platformVersion']);
+    visitorState.architecture = [values.architecture, values.bitness].filter(Boolean).join(' / ') || '';
+    visitorState.model = values.model || '';
+    visitorState.platformVersion = values.platformVersion || '';
+    renderVisitor();
+  } catch (e) {
+    // High-entropy hints are optional.
+  }
+}
+
+function mapIpApi(data) {
+  return {
+    ip: data.ip || '',
+    org: data.org || '',
+    asn: data.asn || '',
+    geo: [data.city, data.region, data.country_name, data.postal].filter(Boolean).join(', '),
+    coords: data.latitude != null && data.longitude != null ? data.latitude + ', ' + data.longitude : '',
+    ipTimezone: data.timezone || '',
+  };
+}
+
+function mapIpWho(data) {
+  return {
+    ip: data.ip || '',
+    org: data.connection && (data.connection.isp || data.connection.org) || '',
+    asn: data.connection && data.connection.asn ? 'AS' + data.connection.asn : '',
+    geo: [data.city, data.region, data.country, data.postal].filter(Boolean).join(', '),
+    coords: data.latitude != null && data.longitude != null ? data.latitude + ', ' + data.longitude : '',
+    ipTimezone: data.timezone && (data.timezone.id || data.timezone) || '',
+  };
+}
+
+async function loadIpInfo() {
+  const providers = [
+    ['https://ipapi.co/json/', 'ipapi.co', mapIpApi],
+    ['https://ipwho.is/', 'ipwho.is', mapIpWho],
+  ];
+
+  for (const [url, name, map] of providers) {
+    try {
+      const response = await fetch(url, {
+        cache: 'no-store',
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const mapped = map(data);
+      if (!mapped.ip) continue;
+      Object.assign(visitorState, mapped, { ipSource: name });
+      renderVisitor();
+      return;
+    } catch (e) {
+      // Try the next provider.
+    }
+  }
+
+  visitorState.ip = 'unavailable';
+  visitorState.geo = 'unavailable';
+  visitorState.org = 'unavailable';
+  visitorState.asn = 'unavailable';
+  visitorState.ipTimezone = 'unavailable';
+  visitorState.ipSource = 'unavailable';
+  renderVisitor();
+}
+
+function setPageLoad() {
+  try {
+    const entry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (entry) {
+      visitorState.pageLoad = Math.round(entry.duration) + ' ms · ' + entry.type;
+    }
+  } catch (e) {
+    visitorState.pageLoad = 'unavailable';
+  }
+  renderVisitor();
+}
+
+window.addEventListener('load', setPageLoad);
+loadBattery();
+loadStorage();
+loadUserAgentDetails();
+loadIpInfo();
+
 function render() {
   const ttl = items.length;
   const up = items.filter(i => i.ok === true).length;
@@ -168,6 +509,7 @@ function render() {
         <button class="btn btn-green" id="runBtn"${running?' disabled':''}>run</button>
       </div>
     </div>
+    <div id="visitorMount"></div>
     <div class="stats">
       <div class="stat"><div class="lbl">endpoints</div><div class="val">${ttl}</div><div class="sub">total</div></div>
       <div class="stat"><div class="lbl">reachable</div><div class="val green">${up}</div><div class="sub">${done ? Math.round(up/ttl*100)+'%' : !started ? '—' : pend+' pending'}</div></div>
@@ -192,6 +534,7 @@ function render() {
 
   app.innerHTML = h + gs + '<div class="foot"><span>browser checks · '+ttl+' endpoints</span><span>'+(last?'checked '+last.toLocaleTimeString():'idle')+'</span></div>';
 
+  renderVisitor();
   document.getElementById('runBtn')?.addEventListener('click', go);
   document.querySelectorAll('.env-head').forEach(el => {
     el.addEventListener('click', function() {
