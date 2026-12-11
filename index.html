@@ -357,6 +357,118 @@ function copyVisitor() {
   }
 }
 
+function collectPageCss() {
+  const parts = [];
+  for (const sheet of document.styleSheets) {
+    try {
+      for (const rule of sheet.cssRules) parts.push(rule.cssText);
+    } catch (e) {
+      // Cross-origin stylesheets cannot be read; the page uses inline CSS.
+    }
+  }
+  return parts.join('\n');
+}
+
+function inlinePageImages(root) {
+  const images = [...root.querySelectorAll('img')];
+  return Promise.all(images.map(async (image) => {
+    const src = image.getAttribute('src') || '';
+    if (!src || /^data:/i.test(src)) return;
+    try {
+      const response = await fetch(src, { mode: 'cors' });
+      if (!response.ok) return;
+      const blob = await response.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      image.setAttribute('src', dataUrl);
+    } catch (e) {
+      // Keep the original URL if the image cannot be inlined.
+    }
+  }));
+}
+
+async function buildPageSvg() {
+  const page = document.getElementById('app');
+  if (!page) throw new Error('Page container not found.');
+
+  const clone = page.cloneNode(true);
+  clone.querySelectorAll('button, script, input, select, textarea').forEach(el => el.remove());
+  await inlinePageImages(clone);
+
+  const pageWidth = Math.max(1, Math.ceil(page.getBoundingClientRect().width));
+  const pageHeight = Math.max(1, Math.ceil(page.scrollHeight));
+  const bodyStyle = getComputedStyle(document.body);
+  const rootStyle = getComputedStyle(document.documentElement);
+  const cssVariables = ['--bg', '--surface', '--border', '--text', '--text-dim', '--text-muted', '--green', '--red', '--mono', '--font']
+    .map(name => name + ':' + rootStyle.getPropertyValue(name).trim())
+    .join(';');
+
+  const wrapper = document.createElement('div');
+  wrapper.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  wrapper.setAttribute('style', [
+    'width:' + pageWidth + 'px',
+    'min-height:' + pageHeight + 'px',
+    'margin:0 auto',
+    'background:' + bodyStyle.backgroundColor,
+    'color:' + bodyStyle.color,
+    'font-family:' + bodyStyle.fontFamily,
+    '-webkit-font-smoothing:antialiased',
+    cssVariables,
+  ].join(';'));
+
+  const style = document.createElement('style');
+  style.textContent = collectPageCss();
+  wrapper.appendChild(style);
+  wrapper.appendChild(clone);
+
+  const serialized = new XMLSerializer().serializeToString(wrapper);
+  const svg = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + pageWidth + '" height="' + pageHeight + '" viewBox="0 0 ' + pageWidth + ' ' + pageHeight + '" style="background:' + bodyStyle.backgroundColor + '">' +
+    '<foreignObject x="0" y="0" width="' + pageWidth + '" height="' + pageHeight + '">' +
+    serialized +
+    '</foreignObject></svg>';
+
+  return { svg, width: pageWidth, height: pageHeight };
+}
+
+async function exportPageSvg() {
+  const button = document.getElementById('exportBtn');
+  const originalText = button ? button.textContent : 'export svg';
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'exporting…';
+  }
+
+  try {
+    const { svg } = await buildPageSvg();
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    link.href = url;
+    link.download = 'hyperzod-status-' + stamp + '.svg';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    if (button) button.textContent = 'downloaded';
+  } catch (e) {
+    console.error('SVG export failed', e);
+    if (button) button.textContent = 'export failed';
+  } finally {
+    setTimeout(() => {
+      if (button) {
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }, 1200);
+  }
+}
+
 async function loadBattery() {
   if (!navigator.getBattery) {
     visitorState.battery = 'not supported';
@@ -506,6 +618,7 @@ function render() {
       </div>
       <div class="head-right">
         ${badge}
+        <button class="btn" id="exportBtn" type="button">export svg</button>
         <button class="btn btn-green" id="runBtn"${running?' disabled':''}>run</button>
       </div>
     </div>
@@ -535,6 +648,7 @@ function render() {
   app.innerHTML = h + gs + '<div class="foot"><span>browser checks · '+ttl+' endpoints</span><span>'+(last?'checked '+last.toLocaleTimeString():'idle')+'</span></div>';
 
   renderVisitor();
+  document.getElementById('exportBtn')?.addEventListener('click', exportPageSvg);
   document.getElementById('runBtn')?.addEventListener('click', go);
   document.querySelectorAll('.env-head').forEach(el => {
     el.addEventListener('click', function() {
